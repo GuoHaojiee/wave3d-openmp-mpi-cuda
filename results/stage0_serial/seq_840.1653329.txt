@@ -1,0 +1,3 @@
+# LSBATCH: User input
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 time=144.707055 init=3.936070 errt=224.225226 fin=0.155528 total=373.023889 err=4.28e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 time=144.685229 init=3.948318 errt=224.216446 fin=0.155812 total=373.005817 err=7.35e-09
