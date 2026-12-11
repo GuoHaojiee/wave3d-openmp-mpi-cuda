@@ -20,12 +20,17 @@ struct Block {
 };
 
 int N;
+int rank;
 double tau;
 Block b;
 MPI_Comm cart;
+int lo[3], hi[3];
+int fsize[3];
+long foff[6];
 double *d_sbuf, *d_rbuf;
 double *h_sbuf, *h_rbuf;
 double *d_part, *h_part;
+cudaStream_t s_comm, s_comp;
 
 // Проверка ошибок CUDA
 void check(cudaError_t e,const char* what)
@@ -62,14 +67,15 @@ __global__ void init_layer(double* u,Block g)
     u[id(g,i,j,k)] = u_analytical(g,(g.ox+i-1)*g.hx,(g.oy+j-1)*g.hy,(g.oz+k-1)*g.hz,0);
 }
 
-// Вычисление нового временного слоя: одна нить — один узел
+// Новый временной слой в параллелепипеде i0..i1, j0..j1, k0..k1: одна нить — один узел
 __global__ void new_layer(const double* up,const double* uc,double* un,Block g,
-                          double cx,double cy,double cz,double t2,bool first)
+                          double cx,double cy,double cz,double t2,bool first,
+                          int i0,int j0,int k0,int j1,int k1)
 {
-    int k = g.k_lo+blockIdx.x*blockDim.x+threadIdx.x;
-    int j = 1+blockIdx.y*blockDim.y+threadIdx.y;
-    int i = 1+blockIdx.z;
-    if (k > g.k_hi || j > g.ny) return;
+    int k = k0+blockIdx.x*blockDim.x+threadIdx.x;
+    int j = j0+blockIdx.y*blockDim.y+threadIdx.y;
+    int i = i0+blockIdx.z;
+    if (k > k1 || j > j1) return;
     const long sx = (long)(g.ny+2)*(g.nz+2);
     const long sy = g.nz+2;
     long c = id(g,i,j,k);
@@ -80,17 +86,33 @@ __global__ void new_layer(const double* up,const double* uc,double* un,Block g,
     else un[c] = 2*uc[c]-up[c]+t2*lap;
 }
 
+// Узлы грани блока: по номеру m в грани направления dim — индексы (i, j, k)
+__device__ bool face_node(const Block& g,int dim,int layer,int m,int& i,int& j,int& k)
+{
+    if (dim == 0) { if (m >= g.ny*g.nz) return false; i = layer; j = 1+m/g.nz; k = 1+m%g.nz; }
+    else if (dim == 1) { if (m >= g.nx*g.nz) return false; i = 1+m/g.nz; j = layer; k = 1+m%g.nz; }
+    else { if (m >= g.nx*g.ny) return false; i = 1+m/g.ny; j = 1+m%g.ny; k = layer; }
+    return true;
+}
+
 // Копирование грани блока в буфер или из буфера
 __global__ void face(double* u,double* buf,Block g,int dim,int layer,bool pack)
 {
     int m = blockIdx.x*blockDim.x+threadIdx.x;
-    int i, j, k, size;
-    if (dim == 0) { size = g.ny*g.nz; i = layer; j = 1+m/g.nz; k = 1+m%g.nz; }
-    else if (dim == 1) { size = g.nx*g.nz; i = 1+m/g.nz; j = layer; k = 1+m%g.nz; }
-    else { size = g.nx*g.ny; i = 1+m/g.ny; j = 1+m%g.ny; k = layer; }
-    if (m >= size) return;
+    int i, j, k;
+    if (!face_node(g,dim,layer,m,i,j,k)) return;
     if (pack) buf[m] = u[id(g,i,j,k)];
     else u[id(g,i,j,k)] = buf[m];
+}
+
+// Периодичность внутри одного процесса: грань копируется в теневой слой на GPU
+__global__ void face_copy(double* u,Block g,int dim,int src,int dst)
+{
+    int m = blockIdx.x*blockDim.x+threadIdx.x;
+    int i, j, k, i2, j2, k2;
+    if (!face_node(g,dim,src,m,i,j,k)) return;
+    face_node(g,dim,dst,m,i2,j2,k2);
+    u[id(g,i2,j2,k2)] = u[id(g,i,j,k)];
 }
 
 // Максимальная погрешность: каждая нить обходит столбец (i, j), затем максимум по блоку нитей
@@ -122,34 +144,89 @@ void split(int n,int p,int c,int& count,int& start)
     start = c*(n/p)+std::min(c,n%p);
 }
 
-// Обмен гранями с соседними процессами: GPU -> буфер -> MPI -> буфер -> GPU
+// Запуск вычисления слоя в параллелепипеде (пустой параллелепипед пропускается)
+void layer_box(const double* up,const double* uc,double* un,bool first,cudaStream_t s,
+               int i0,int i1,int j0,int j1,int k0,int k1)
+{
+    if (i1 < i0 || j1 < j0 || k1 < k0) return;
+    const double cx = 1/(b.hx*b.hx), cy = 1/(b.hy*b.hy), cz = 1/(b.hz*b.hz);
+    dim3 threads(32,8);
+    dim3 grid((k1-k0+1+31)/32,(j1-j0+1+7)/8,i1-i0+1);
+    new_layer<<<grid,threads,0,s>>>(up,uc,un,b,cx,cy,cz,tau*tau,first,i0,j0,k0,j1,k1);
+}
+
+// Оболочка блока — узлы, значения которых передаются соседям
+void layer_shell(const double* up,const double* uc,double* un,bool first,cudaStream_t s)
+{
+    int kl = b.k_lo, kh = b.k_hi;
+    layer_box(up,uc,un,first,s,1,1,1,b.ny,kl,kh);
+    if (b.nx > 1) layer_box(up,uc,un,first,s,b.nx,b.nx,1,b.ny,kl,kh);
+    layer_box(up,uc,un,first,s,2,b.nx-1,1,1,kl,kh);
+    if (b.ny > 1) layer_box(up,uc,un,first,s,2,b.nx-1,b.ny,b.ny,kl,kh);
+    if (kl <= 1) layer_box(up,uc,un,first,s,2,b.nx-1,2,b.ny-1,1,1);
+    if (kh >= b.nz && b.nz > 1) layer_box(up,uc,un,first,s,2,b.nx-1,2,b.ny-1,b.nz,b.nz);
+}
+
+// Внутренняя часть блока
+void layer_inner(const double* up,const double* uc,double* un,bool first,cudaStream_t s)
+{
+    layer_box(up,uc,un,first,s,2,b.nx-1,2,b.ny-1,std::max(b.k_lo,2),std::min(b.k_hi,b.nz-1));
+}
+
+// Обмен гранями со всеми соседями: все грани упаковываются на GPU, одной пачкой
+// передаются через CPU (неблокирующие MPI_Isend / MPI_Irecv) и распаковываются на GPU.
+// Если сосед по направлению — сам процесс (периодичность), грань копируется на GPU.
+// Направления независимы: семиточечному шаблону не нужны рёбра и углы блока.
 void exchange(double* u)
 {
     int n[3] = {b.nx,b.ny,b.nz};
-    int size[3] = {b.ny*b.nz,b.nx*b.nz,b.nx*b.ny};
+    MPI_Request req[12];
+    int nreq = 0;
+    bool recv[6] = {false,false,false,false,false,false};
+
     for (int d = 0; d < 3; d++) {
-        int lo, hi;
-        MPI_Cart_shift(cart,d,1,&lo,&hi);
-        int blocks = (size[d]+255)/256;
-        size_t bytes = size[d]*sizeof(double);
-
-        face<<<blocks,256>>>(u,d_sbuf,b,d,n[d],true);
-        check(cudaMemcpy(h_sbuf,d_sbuf,bytes,cudaMemcpyDeviceToHost),"copy to host");
-        MPI_Sendrecv(h_sbuf,size[d],MPI_DOUBLE,hi,0,h_rbuf,size[d],MPI_DOUBLE,lo,0,cart,MPI_STATUS_IGNORE);
-        if (lo != MPI_PROC_NULL) {
-            check(cudaMemcpy(d_rbuf,h_rbuf,bytes,cudaMemcpyHostToDevice),"copy to device");
-            face<<<blocks,256>>>(u,d_rbuf,b,d,0,false);
+        int blocks = (fsize[d]+255)/256;
+        if (lo[d] == rank && hi[d] == rank) {
+            face_copy<<<blocks,256,0,s_comm>>>(u,b,d,n[d],0);
+            face_copy<<<blocks,256,0,s_comm>>>(u,b,d,1,n[d]+1);
+            continue;
         }
-
-        face<<<blocks,256>>>(u,d_sbuf,b,d,1,true);
-        check(cudaMemcpy(h_sbuf,d_sbuf,bytes,cudaMemcpyDeviceToHost),"copy to host");
-        MPI_Sendrecv(h_sbuf,size[d],MPI_DOUBLE,lo,1,h_rbuf,size[d],MPI_DOUBLE,hi,1,cart,MPI_STATUS_IGNORE);
-        if (hi != MPI_PROC_NULL) {
-            check(cudaMemcpy(d_rbuf,h_rbuf,bytes,cudaMemcpyHostToDevice),"copy to device");
-            face<<<blocks,256>>>(u,d_rbuf,b,d,n[d]+1,false);
+        size_t bytes = fsize[d]*sizeof(double);
+        if (lo[d] != MPI_PROC_NULL) {
+            face<<<blocks,256,0,s_comm>>>(u,d_sbuf+foff[2*d],b,d,1,true);
+            cudaMemcpyAsync(h_sbuf+foff[2*d],d_sbuf+foff[2*d],bytes,cudaMemcpyDeviceToHost,s_comm);
+        }
+        if (hi[d] != MPI_PROC_NULL) {
+            face<<<blocks,256,0,s_comm>>>(u,d_sbuf+foff[2*d+1],b,d,n[d],true);
+            cudaMemcpyAsync(h_sbuf+foff[2*d+1],d_sbuf+foff[2*d+1],bytes,cudaMemcpyDeviceToHost,s_comm);
         }
     }
-    check(cudaGetLastError(),"face");
+    check(cudaStreamSynchronize(s_comm),"pack");
+
+    for (int d = 0; d < 3; d++) {
+        if (lo[d] == rank && hi[d] == rank) continue;
+        if (lo[d] != MPI_PROC_NULL) {
+            MPI_Irecv(h_rbuf+foff[2*d],fsize[d],MPI_DOUBLE,lo[d],2*d+1,cart,&req[nreq++]);
+            MPI_Isend(h_sbuf+foff[2*d],fsize[d],MPI_DOUBLE,lo[d],2*d,cart,&req[nreq++]);
+            recv[2*d] = true;
+        }
+        if (hi[d] != MPI_PROC_NULL) {
+            MPI_Irecv(h_rbuf+foff[2*d+1],fsize[d],MPI_DOUBLE,hi[d],2*d,cart,&req[nreq++]);
+            MPI_Isend(h_sbuf+foff[2*d+1],fsize[d],MPI_DOUBLE,hi[d],2*d+1,cart,&req[nreq++]);
+            recv[2*d+1] = true;
+        }
+    }
+    MPI_Waitall(nreq,req,MPI_STATUSES_IGNORE);
+
+    for (int f = 0; f < 6; f++) {
+        if (!recv[f]) continue;
+        int d = f/2;
+        int layer = (f%2 == 0) ? 0 : n[d]+1;
+        int blocks = (fsize[d]+255)/256;
+        cudaMemcpyAsync(d_rbuf+foff[f],h_rbuf+foff[f],fsize[d]*sizeof(double),cudaMemcpyHostToDevice,s_comm);
+        face<<<blocks,256,0,s_comm>>>(u,d_rbuf+foff[f],b,d,layer,false);
+    }
+    check(cudaGetLastError(),"exchange");
 }
 
 // Максимальная погрешность по всем процессам
@@ -170,12 +247,12 @@ double max_error(const double* u,double t)
 int main(int argc,char** argv)
 {
     MPI_Init(&argc,&argv);
-    int size, rank;
+    int size;
     MPI_Comm_size(MPI_COMM_WORLD,&size);
     MPI_Comm_rank(MPI_COMM_WORLD,&rank);
 
-    if (argc != 5 && argc != 6) {
-        if (rank == 0) printf("usage: %s Lx Ly Lz N [reorder]\n",argv[0]);
+    if (argc < 5 || argc > 7) {
+        if (rank == 0) printf("usage: %s Lx Ly Lz N [reorder [overlap]]\n",argv[0]);
         MPI_Finalize();
         return 1;
     }
@@ -183,7 +260,8 @@ int main(int argc,char** argv)
     b.Ly = atof(argv[2]);
     b.Lz = atof(argv[3]);
     N = atoi(argv[4]);
-    int reorder = (argc == 6) ? atoi(argv[5]) : 0;
+    int reorder = (argc >= 6) ? atoi(argv[5]) : 0;
+    int overlap = (argc >= 7) ? atoi(argv[6]) : 1;
 
     b.hx = b.Lx/N;
     b.hy = b.Ly/N;
@@ -206,10 +284,6 @@ int main(int argc,char** argv)
     MPI_Comm_size(node,&local_size);
     int ndev = 0;
     check(cudaGetDeviceCount(&ndev),"cudaGetDeviceCount");
-    if (ndev == 0) {
-        printf("no GPU available\n");
-        MPI_Abort(MPI_COMM_WORLD,1);
-    }
     if (ndev < local_size && rank == 0)
         printf("# warning: %d processes per node, %d visible GPUs\n",local_size,ndev);
     check(cudaSetDevice(local_rank%ndev),"cudaSetDevice");
@@ -225,6 +299,8 @@ int main(int argc,char** argv)
     MPI_Comm_rank(cart,&rank);
     int coords[3];
     MPI_Cart_coords(cart,rank,3,coords);
+    for (int d = 0; d < 3; d++)
+        MPI_Cart_shift(cart,d,1,&lo[d],&hi[d]);
 
     // Блок процесса
     split(N,dims[0],coords[0],b.nx,b.ox);
@@ -243,48 +319,68 @@ int main(int argc,char** argv)
     check(cudaMemset(u0,0,bytes),"cudaMemset");
     check(cudaMemset(u1,0,bytes),"cudaMemset");
     check(cudaMemset(u2,0,bytes),"cudaMemset");
-    int face_max = std::max(b.ny*b.nz,std::max(b.nx*b.nz,b.nx*b.ny));
-    check(cudaMalloc(&d_sbuf,face_max*sizeof(double)),"cudaMalloc");
-    check(cudaMalloc(&d_rbuf,face_max*sizeof(double)),"cudaMalloc");
-    check(cudaMallocHost(&h_sbuf,face_max*sizeof(double)),"cudaMallocHost");
-    check(cudaMallocHost(&h_rbuf,face_max*sizeof(double)),"cudaMallocHost");
+
+    // Буферы шести граней: грани 2d и 2d+1 — нижняя и верхняя по направлению d
+    fsize[0] = b.ny*b.nz;
+    fsize[1] = b.nx*b.nz;
+    fsize[2] = b.nx*b.ny;
+    long total = 0;
+    for (int f = 0; f < 6; f++) {
+        foff[f] = total;
+        total += fsize[f/2];
+    }
+    check(cudaMalloc(&d_sbuf,total*sizeof(double)),"cudaMalloc");
+    check(cudaMalloc(&d_rbuf,total*sizeof(double)),"cudaMalloc");
+    check(cudaMallocHost(&h_sbuf,total*sizeof(double)),"cudaMallocHost");
+    check(cudaMallocHost(&h_rbuf,total*sizeof(double)),"cudaMallocHost");
     int part_max = (b.nx*b.ny+255)/256;
     check(cudaMalloc(&d_part,part_max*sizeof(double)),"cudaMalloc");
     h_part = new double[part_max];
-
-    // Сетка нитей: по k — 32 нити (соседние ячейки памяти), по j — 8, по i — блоки
-    dim3 threads(32,8);
-    dim3 grid((b.k_hi-b.k_lo+1+31)/32,(b.ny+7)/8,b.nx);
-    const double cx = 1/(b.hx*b.hx), cy = 1/(b.hy*b.hy), cz = 1/(b.hz*b.hz);
-    const double t2 = tau*tau;
+    check(cudaStreamCreate(&s_comm),"cudaStreamCreate");
+    check(cudaStreamCreate(&s_comp),"cudaStreamCreate");
 
     // Слой 0
+    dim3 threads(32,8);
+    dim3 grid((b.k_hi-b.k_lo+1+31)/32,(b.ny+7)/8,b.nx);
     init_layer<<<grid,threads>>>(u0,b);
-    check(cudaGetLastError(),"init_layer");
+    check(cudaDeviceSynchronize(),"init_layer");
     exchange(u0);
+    check(cudaDeviceSynchronize(),"exchange");
     double err = max_error(u0,0);
 
     // Слой 1
-    new_layer<<<grid,threads>>>(u0,u0,u1,b,cx,cy,cz,t2,true);
-    check(cudaGetLastError(),"new_layer");
+    layer_shell(u0,u0,u1,true,s_comm);
+    layer_inner(u0,u0,u1,true,s_comm);
     exchange(u1);
+    check(cudaDeviceSynchronize(),"layer 1");
     err = std::max(err,max_error(u1,tau));
 
-    // Слои 2..K: замеряются вычисления на GPU и обмены (включая копирование между GPU и CPU)
+    // Слои 2..K
+    // overlap = 1: оболочка блока считается и передаётся соседям, пока внутренняя часть
+    //              считается в другом потоке CUDA (вычисления совмещены с обменами);
+    // overlap = 0: сначала весь слой, затем обмен — отдельно замеряются вычисления и обмены.
     double time = 0, time_comp = 0, time_exch = 0;
     for (int n = 1; n < K; n++) {
         // Все процессы начинают шаг одновременно
         MPI_Barrier(cart);
         double t0 = MPI_Wtime();
-        new_layer<<<grid,threads>>>(u0,u1,u2,b,cx,cy,cz,t2,false);
-        check(cudaDeviceSynchronize(),"new_layer");
-        double t1 = MPI_Wtime();
-        exchange(u2);
-        check(cudaDeviceSynchronize(),"exchange");
-        double t3 = MPI_Wtime();
-        time += t3-t0;
-        time_comp += t1-t0;
-        time_exch += t3-t1;
+        if (overlap) {
+            layer_shell(u0,u1,u2,false,s_comm);
+            layer_inner(u0,u1,u2,false,s_comp);
+            exchange(u2);
+            check(cudaDeviceSynchronize(),"step");
+        }
+        else {
+            layer_shell(u0,u1,u2,false,s_comm);
+            layer_inner(u0,u1,u2,false,s_comm);
+            check(cudaStreamSynchronize(s_comm),"layer");
+            time_comp += MPI_Wtime()-t0;
+            double t1 = MPI_Wtime();
+            exchange(u2);
+            check(cudaDeviceSynchronize(),"exchange");
+            time_exch += MPI_Wtime()-t1;
+        }
+        time += MPI_Wtime()-t0;
 
         err = std::max(err,max_error(u2,(n+1)*tau));
 
@@ -303,10 +399,12 @@ int main(int argc,char** argv)
         cudaGetDevice(&dev);
         cudaGetDeviceProperties(&prop,dev);
         printf("# GPU: %s\n",prop.name);
-        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d procs=%d nodes=%d grid=%dx%dx%d reorder=%d time=%.6f comp=%.6f exch=%.6f err=%.2e\n",
-               b.Lx,b.Ly,b.Lz,N,size,nodes,dims[0],dims[1],dims[2],reorder,t_max[0],t_max[1],t_max[2],err);
+        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d procs=%d nodes=%d grid=%dx%dx%d reorder=%d overlap=%d time=%.6f comp=%.6f exch=%.6f err=%.2e\n",
+               b.Lx,b.Ly,b.Lz,N,size,nodes,dims[0],dims[1],dims[2],reorder,overlap,t_max[0],t_max[1],t_max[2],err);
     }
 
+    cudaStreamDestroy(s_comm);
+    cudaStreamDestroy(s_comp);
     cudaFree(u0);
     cudaFree(u1);
     cudaFree(u2);
