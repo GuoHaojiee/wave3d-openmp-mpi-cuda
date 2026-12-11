@@ -1,19 +1,21 @@
 from __future__ import print_function
-import glob, re
+import glob, re, sys
+
+d = (sys.argv[1] if len(sys.argv) > 1 else "results").rstrip("/")
 
 rows = []
-for fn in glob.glob("results/*.out"):
+for fn in glob.glob(d + "/*.out"):
     for line in open(fn):
         if line.startswith("Lx="):
             rows.append(line.strip())
 
-open("results.txt", "w").write("\n".join(rows) + "\n")
+open(d + ".txt", "w").write("\n".join(rows) + "\n")
 
 data = []
 for line in rows:
-    d = dict(re.findall(r"(\w+)=(\S+)", line))
-    L = "1" if abs(float(d["Lx"]) - 1) < 1e-6 else "pi"
-    data.append((L, int(d["N"]), int(d["procs"]), int(d["threads"]), float(d["time"]), d["err"], d["grid"]))
+    v = dict(re.findall(r"(\w+)=(\S+)", line))
+    L = "1" if abs(float(v["Lx"]) - 1) < 1e-6 else "pi"
+    data.append((L, int(v["N"]), int(v["procs"]), int(v["threads"]), float(v["time"]), v["err"], v["grid"]))
 
 base = {}
 for L, N, p, t, time, err, grid in data:
@@ -31,4 +33,4 @@ for Lshow in ("1", "pi"):
             out.append("| %d | %d | %d | %s | %d^3 | %.4f | %.2f | %s |" % (p, t, p * t, grid, N, time, s, err))
 
 print("\n".join(out))
-open("table.md", "w").write("\n".join(out) + "\n")
+open("table" + d[len("results"):] + ".md", "w").write("\n".join(out) + "\n")

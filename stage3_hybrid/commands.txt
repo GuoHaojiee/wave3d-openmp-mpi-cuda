@@ -5,20 +5,28 @@
     make            # OMPI_CXX=xlC_r mpicxx -O3 -qsmp=omp wave_hybrid.cpp -o wave_hybrid
 
 Запуск:
-    OMP_NUM_THREADS=4 mpiexec -n 2 ./wave_hybrid Lx Ly Lz N
+    OMP_NUM_THREADS=4 mpiexec -n 2 ./wave_hybrid Lx Ly Lz N [reorder]
     пример: OMP_NUM_THREADS=4 mpiexec -n 2 ./wave_hybrid 1 1 1 128
 
 Постановка в очередь (все расчёты):
     bash run_polus.sh
   1 MPI-процесс x 1 нить — базовый расчёт для вычисления ускорения;
-  1, 2, 4, 8 MPI-процессов x 4 OpenMP-нити (таблица 3 задания).
+  1, 2, 4, 8 MPI-процессов x 4 OpenMP-нити (таблица 3 задания);
+  4 и 8 MPI-процессов x 2 нити — для сравнения при том же числе ядер (8 и 16).
 
 Сбор результатов:
     python collect.py      # results.txt и table.md
 
+Мини-кластер «Скворец» (Slurm, MPICH; процессы запускаются командой srun):
+    module load mpi/mpich/4.3.0
+    make starling           # mpicxx -O3 -fopenmp wave_hybrid.cpp -o wave_hybrid
+    bash run_starling.sh    # те же сочетания процессов и нитей
+    python collect.py results_starling
+
 Параметры: K = 20 шагов по времени, T = 0.02 (одинаково для любых Lx, Ly, Lz), τ = T/K.
 Блочное разбиение области между MPI-процессами, как в MPI-версии; внутри процесса
-циклы по узлам блока распараллелены директивами OpenMP. MPI инициализируется
-с уровнем MPI_THREAD_FUNNELED (вызовы MPI выполняет только главная нить).
+циклы по узлам блока распараллелены директивами OpenMP. Все вызовы MPI находятся
+вне параллельных областей OpenMP, поэтому MPI инициализируется функцией MPI_Init.
 Время решения — суммарное время вычисления слоёв 2..K вместе с обменами
-(максимум по процессам), без вычисления погрешности.
+(максимум по процессам), без вычисления погрешности. Перед замером каждого шага
+выполняется MPI_Barrier.

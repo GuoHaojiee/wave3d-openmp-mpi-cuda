@@ -119,15 +119,13 @@ double max_error(const double* u,double t)
 
 int main(int argc,char** argv)
 {
-    // MPI вызывается только главной нитью
-    int provided;
-    MPI_Init_thread(&argc,&argv,MPI_THREAD_FUNNELED,&provided);
+    MPI_Init(&argc,&argv);
     int size, rank;
     MPI_Comm_size(MPI_COMM_WORLD,&size);
     MPI_Comm_rank(MPI_COMM_WORLD,&rank);
 
-    if (argc != 5) {
-        if (rank == 0) printf("usage: %s Lx Ly Lz N\n",argv[0]);
+    if (argc != 5 && argc != 6) {
+        if (rank == 0) printf("usage: %s Lx Ly Lz N [reorder]\n",argv[0]);
         MPI_Finalize();
         return 1;
     }
@@ -135,6 +133,7 @@ int main(int argc,char** argv)
     Ly = atof(argv[2]);
     Lz = atof(argv[3]);
     N = atoi(argv[4]);
+    int reorder = (argc == 6) ? atoi(argv[5]) : 0;
 
     hx = Lx/N;
     hy = Ly/N;
@@ -153,7 +152,9 @@ int main(int argc,char** argv)
     int dims[3] = {0,0,0};
     int periods[3] = {1,1,0};
     MPI_Dims_create(size,3,dims);
-    MPI_Cart_create(MPI_COMM_WORLD,3,dims,periods,0,&cart);
+    MPI_Cart_create(MPI_COMM_WORLD,3,dims,periods,reorder,&cart);
+    // При reorder = 1 номер процесса в решётке может отличаться от номера в MPI_COMM_WORLD
+    MPI_Comm_rank(cart,&rank);
     int coords[3];
     MPI_Cart_coords(cart,rank,3,coords);
 
@@ -190,6 +191,8 @@ int main(int argc,char** argv)
     // Слои 2..K, замеряются вычисления и обмены
     double time = 0;
     for (int n = 1; n < K; n++) {
+        // Все процессы начинают шаг одновременно
+        MPI_Barrier(cart);
         double start = MPI_Wtime();
         new_layer(u0,u1,u2,false);
         exchange(u2);
@@ -207,8 +210,8 @@ int main(int argc,char** argv)
     MPI_Reduce(&time,&max_time,1,MPI_DOUBLE,MPI_MAX,0,cart);
 
     if (rank == 0)
-        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d procs=%d threads=%d grid=%dx%dx%d time=%.6f err=%.2e\n",
-               Lx,Ly,Lz,N,size,omp_get_max_threads(),dims[0],dims[1],dims[2],max_time,err);
+        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d procs=%d threads=%d grid=%dx%dx%d reorder=%d time=%.6f err=%.2e\n",
+               Lx,Ly,Lz,N,size,omp_get_max_threads(),dims[0],dims[1],dims[2],reorder,max_time,err);
 
     delete[] u0;
     delete[] u1;

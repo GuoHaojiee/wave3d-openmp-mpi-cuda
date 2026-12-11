@@ -4,7 +4,7 @@ P=3.14159265358979323846
 mkdir -p results
 
 prev=""
-for pt in 1:1 1:4 2:4 4:4 8:4; do
+for pt in 1:1 1:4 2:4 4:4 8:4 4:2 8:2; do
     p=${pt%:*}
     t=${pt#*:}
     dep=""

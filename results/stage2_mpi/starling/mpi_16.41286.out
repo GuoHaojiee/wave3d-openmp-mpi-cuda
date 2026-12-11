@@ -1,0 +1,23 @@
+# MPI processes per node and binding:
+pg4 Cpus_allowed_list: 0,48
+pg4 Cpus_allowed_list: 1,49
+pg4 Cpus_allowed_list: 24,72
+pg4 Cpus_allowed_list: 2,50
+pg4 Cpus_allowed_list: 25,73
+pg4 Cpus_allowed_list: 26,74
+pg4 Cpus_allowed_list: 27,75
+pg4 Cpus_allowed_list: 3,51
+pg5 Cpus_allowed_list: 0,48
+pg5 Cpus_allowed_list: 1,49
+pg5 Cpus_allowed_list: 24,72
+pg5 Cpus_allowed_list: 2,50
+pg5 Cpus_allowed_list: 25,73
+pg5 Cpus_allowed_list: 26,74
+pg5 Cpus_allowed_list: 27,75
+pg5 Cpus_allowed_list: 3,51
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=16 grid=4x2x2 reorder=0 time=0.005290 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=16 grid=4x2x2 reorder=0 time=0.047998 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 procs=16 grid=4x2x2 reorder=0 time=0.422283 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=16 grid=4x2x2 reorder=0 time=0.005311 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 procs=16 grid=4x2x2 reorder=0 time=0.048877 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 procs=16 grid=4x2x2 reorder=0 time=0.420413 err=1.93e-08

@@ -1,0 +1,62 @@
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1639160: <mpi_8> in cluster <MSUCluster> Done
+
+Job <mpi_8> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:24:36 2026
+Job was executed on host(s) <4*polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:29:29 2026
+                            <4*polus-c2-ib.bmc.hpc.cs.msu.ru>
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod2/task2_variant7/stage2_mpi> was used as the working directory.
+Started at Mon Nov 30 20:29:29 2026
+Terminated at Mon Nov 30 20:30:08 2026
+Results reported at Mon Nov 30 20:30:08 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J mpi_8
+#BSUB -w "ended(1639159)"
+#BSUB -n 8
+#BSUB -W 00:30
+#BSUB -x
+#BSUB -m "polus-c2-ib polus-c3-ib"
+#BSUB -R "span[ptile=4] affinity[core(1)]"
+#BSUB -o results/mpi_8.%J.out
+#BSUB -e results/mpi_8.%J.err
+for L in 1 3.14159265358979323846; do
+    for N in 128 256 512; do
+        mpiexec ./wave_mpi $L $L $L $N
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   269.53 sec.
+    Max Memory :                                 1809 MB
+    Average Memory :                             1442.75 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              8
+    Max Threads :                                21
+    Run time :                                   45 sec.
+    Turnaround time :                            332 sec.
+
+The output (if any) follows:
+
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=8 grid=2x2x2 reorder=0 time=0.040133 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=8 grid=2x2x2 reorder=0 time=0.320012 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 procs=8 grid=2x2x2 reorder=0 time=2.537672 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=8 grid=2x2x2 reorder=0 time=0.040394 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 procs=8 grid=2x2x2 reorder=0 time=0.320068 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 procs=8 grid=2x2x2 reorder=0 time=2.536806 err=1.93e-08
+
+
+PS:
+
+Read file <results/mpi_8.1639160.err> for stderr output of this job.
+
