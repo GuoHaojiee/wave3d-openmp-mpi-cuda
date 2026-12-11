@@ -1,0 +1,7 @@
+# LSBATCH: User input
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.722859 comp=27.829093 exch=21.422369 init=0.487036 errt=12.599445 fin=0.108316 total=41.839781 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.732342 comp=27.860632 exch=21.418936 init=0.488305 errt=12.613751 fin=0.105241 total=41.859535 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.709530 comp=27.846183 exch=21.398528 init=0.486390 errt=12.569396 fin=0.110171 total=41.816104 err=4.28e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.771298 comp=27.856193 exch=21.466031 init=0.487293 errt=12.620460 fin=0.113610 total=41.898146 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.726258 comp=27.832482 exch=21.438847 init=0.485840 errt=12.598761 fin=0.109017 total=41.850636 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.738927 comp=27.862848 exch=21.425757 init=0.485697 errt=12.579696 fin=0.105591 total=41.834430 err=7.35e-09
