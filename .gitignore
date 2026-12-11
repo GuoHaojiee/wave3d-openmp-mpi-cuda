@@ -1,0 +1,10 @@
+# исполняемые файлы и объектные файлы
+wave
+wave_seq
+wave_mpi
+wave_mpi_ranks
+wave_hybrid
+wave_cuda
+check_bind
+*.o
+__pycache__/
