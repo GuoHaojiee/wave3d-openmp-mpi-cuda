@@ -1,0 +1,81 @@
+Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1604203: <omp_spread_2> in cluster <MSUCluster> Done
+
+Job <omp_spread_2> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 20:48:19 2026
+Job was executed on host(s) <polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 20:59:03 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_1026/task2> was used as the working directory.
+Started at Tue Oct 27 20:59:03 2026
+Terminated at Tue Oct 27 21:04:25 2026
+Results reported at Tue Oct 27 21:04:25 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J omp_spread_2
+#BSUB -w "ended(1604202)"
+#BSUB -W 00:30
+#BSUB -m "polus-c2-ib"
+#BSUB -R "affinity[core(20)]"
+#BSUB -o results_spread/omp_2.%J.out
+#BSUB -e results_spread/omp_2.%J.err
+export OMP_NUM_THREADS=2
+export OMP_PLACES="{0},{80}"
+export OMP_PROC_BIND=close
+echo "# OMP_PLACES={0},{80}"
+./check_bind | sort -n -k3
+for L in 1 3.14159265358979323846; do
+    for N in 128 256 512; do
+        for rep in 1 2 3; do
+            ./wave $L $L $L $N
+        done
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   643.54 sec.
+    Max Memory :                                 3084 MB
+    Average Memory :                             2314.12 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              4
+    Max Threads :                                6
+    Run time :                                   322 sec.
+    Turnaround time :                            966 sec.
+
+The output (if any) follows:
+
+# OMP_PLACES={0},{80}
+# thread 0 cpu 0 core 0 socket 0
+# thread 1 cpu 80 core 10 socket 1
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 threads=2 time=0.149756 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 threads=2 time=0.149976 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 threads=2 time=0.149755 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 threads=2 time=1.003589 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 threads=2 time=1.004630 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 threads=2 time=1.004446 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 threads=2 time=8.008280 err=7.24e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 threads=2 time=8.008894 err=7.24e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 threads=2 time=8.004033 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 threads=2 time=0.149429 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 threads=2 time=0.149652 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 threads=2 time=0.149796 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 threads=2 time=1.003762 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 threads=2 time=1.003109 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 threads=2 time=1.003031 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 threads=2 time=8.006002 err=1.93e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 threads=2 time=8.003294 err=1.93e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 threads=2 time=8.004810 err=1.93e-08
+
+
+PS:
+
+Read file <results_spread/omp_2.1604203.err> for stderr output of this job.
+

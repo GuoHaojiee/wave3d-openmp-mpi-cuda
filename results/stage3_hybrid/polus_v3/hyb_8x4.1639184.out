@@ -1,0 +1,68 @@
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1639184: <hyb_8x4> in cluster <MSUCluster> Done
+
+Job <hyb_8x4> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:31:57 2026
+Job was executed on host(s) <4*polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:38:30 2026
+                            <4*polus-c2-ib.bmc.hpc.cs.msu.ru>
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod2/task2_variant7/stage3_hybrid> was used as the working directory.
+Started at Mon Nov 30 20:38:30 2026
+Terminated at Mon Nov 30 20:38:47 2026
+Results reported at Mon Nov 30 20:38:47 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J hyb_8x4
+#BSUB -w "ended(1639183)"
+#BSUB -n 8
+#BSUB -W 00:30
+#BSUB -x
+#BSUB -m "polus-c2-ib polus-c3-ib"
+#BSUB -R "span[ptile=4] affinity[core(4)]"
+#BSUB -o results/hyb_8x4.%J.out
+#BSUB -e results/hyb_8x4.%J.err
+export OMP_NUM_THREADS=4
+echo "# MPI processes per node:"
+mpiexec hostname | sort | uniq -c
+for L in 1 3.14159265358979323846; do
+    for N in 128 256 512; do
+        mpiexec ./wave_hybrid $L $L $L $N
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   296.00 sec.
+    Max Memory :                                 1811 MB
+    Average Memory :                             1449.00 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              8
+    Max Threads :                                33
+    Run time :                                   17 sec.
+    Turnaround time :                            410 sec.
+
+The output (if any) follows:
+
+# MPI processes per node:
+      4 polus-c2-ib.bmc.hpc.cs.msu.ru
+      4 polus-c3-ib.bmc.hpc.cs.msu.ru
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.016430 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.104418 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.732748 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.016490 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.103824 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 procs=8 threads=4 grid=2x2x2 reorder=0 time=0.733888 err=1.93e-08
+
+
+PS:
+
+Read file <results/hyb_8x4.1639184.err> for stderr output of this job.
+

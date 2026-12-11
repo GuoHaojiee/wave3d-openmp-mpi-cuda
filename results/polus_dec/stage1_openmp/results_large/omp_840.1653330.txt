@@ -1,0 +1,15 @@
+# LSBATCH: User input
+# OMP_NUM_THREADS=20 OMP_PLACES={0},{8},{16},{24},{32},{40},{48},{56},{64},{72},{80},{88},{96},{104},{112},{120},{128},{136},{144},{152}
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=20 time=12.499879 init=0.302229 errt=11.416994 fin=0.161670 total=24.380792 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=20 time=12.306476 init=0.302331 errt=11.413192 fin=0.168160 total=24.190182 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=20 time=12.329059 init=0.301684 errt=11.416093 fin=0.162853 total=24.209715 err=4.28e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=20 time=12.056686 init=0.302953 errt=11.406622 fin=0.165104 total=23.931388 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=20 time=12.179175 init=0.349400 errt=11.410783 fin=0.162418 total=24.101793 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=20 time=12.467277 init=0.302137 errt=11.409757 fin=0.168437 total=24.347629 err=7.35e-09
+# OMP_NUM_THREADS=160 OMP_PLACES=threads
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=160 time=14.076182 init=0.344756 errt=4.386214 fin=0.493319 total=19.300559 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=160 time=11.892105 init=0.604414 errt=3.914576 fin=0.492044 total=16.903230 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 threads=160 time=13.963377 init=0.310566 errt=5.776046 fin=0.489505 total=20.539582 err=4.28e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=160 time=11.809207 init=0.307624 errt=3.090835 fin=0.487618 total=15.695371 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=160 time=13.882589 init=1.160574 errt=4.716023 fin=0.475063 total=20.234330 err=7.35e-09
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 threads=160 time=16.594095 init=0.309572 errt=5.056518 fin=0.479850 total=22.440117 err=7.35e-09

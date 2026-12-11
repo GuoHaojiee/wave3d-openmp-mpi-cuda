@@ -1,0 +1,5 @@
+# nodes=2 reorder=1 rep=4
+      8 pg4
+      8 pg5
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=16 grid=4x2x2 reorder=1 time=0.005421 err=3.12e-06
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=16 grid=4x2x2 reorder=1 time=0.005336 err=3.30e-07

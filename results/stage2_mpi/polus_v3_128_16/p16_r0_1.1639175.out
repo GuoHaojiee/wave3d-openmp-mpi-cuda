@@ -1,0 +1,59 @@
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1639175: <mpi16_p16_r0_1> in cluster <MSUCluster> Done
+
+Job <mpi16_p16_r0_1> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:30:57 2026
+Job was executed on host(s) <16*polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Nov 30 20:31:39 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod2/task2_variant7/stage2_mpi> was used as the working directory.
+Started at Mon Nov 30 20:31:39 2026
+Terminated at Mon Nov 30 20:31:42 2026
+Results reported at Mon Nov 30 20:31:42 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J mpi16_p16_r0_1
+#BSUB -w "ended(1639174)"
+#BSUB -n 16
+#BSUB -W 00:10
+#BSUB -x
+#BSUB -m "polus-c3-ib"
+#BSUB -R "span[ptile=16] affinity[core(1)]"
+#BSUB -o results_128_16/p16_r0_1.%J.out
+#BSUB -e results_128_16/p16_r0_1.%J.err
+echo "# ptile=16 reorder=0 rep=1"
+mpiexec hostname | sort | uniq -c
+for L in 1 3.14159265358979323846; do
+    mpiexec ./wave_mpi $L $L $L 128 0
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   8.70 sec.
+    Max Memory :                                 7 MB
+    Average Memory :                             7.00 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              4
+    Max Threads :                                5
+    Run time :                                   4 sec.
+    Turnaround time :                            45 sec.
+
+The output (if any) follows:
+
+# ptile=16 reorder=0 rep=1
+     16 polus-c3-ib.bmc.hpc.cs.msu.ru
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=16 grid=4x2x2 reorder=0 time=0.021206 err=3.12e-06
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=16 grid=4x2x2 reorder=0 time=0.021134 err=3.30e-07
+
+
+PS:
+
+Read file <results_128_16/p16_r0_1.1639175.err> for stderr output of this job.
+

@@ -1,0 +1,38 @@
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1604117: <./diag_job.sh> in cluster <MSUCluster> Done
+
+Job <./diag_job.sh> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 19:59:08 2026
+Job was executed on host(s) <polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 20:33:22 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_1026/task2_mpi> was used as the working directory.
+Started at Tue Oct 27 20:33:22 2026
+Terminated at Tue Oct 27 20:33:36 2026
+Results reported at Tue Oct 27 20:33:36 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+./diag_job.sh
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   13.24 sec.
+    Max Memory :                                 467 MB
+    Average Memory :                             350.50 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              5
+    Max Threads :                                12
+    Run time :                                   14 sec.
+    Turnaround time :                            2068 sec.
+
+The output (if any) follows:
+
+polus-c3-ib.bmc.hpc.cs.msu.ru
+Cpus_allowed_list:	0-7
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=1 grid=1x1x1 time=2.411453 err=6.82e-07

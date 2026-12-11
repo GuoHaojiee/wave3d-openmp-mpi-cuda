@@ -1,0 +1,98 @@
+# LSBATCH: User input
+# MPI processes per node:
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005780 comp=0.001376 exch=0.004414 pack=0.000718 d2h=0.000684 mpi=0.001735 h2d=0.000762 unpack=0.000755 init=0.142854 ctx=0.094764 errt=0.003170 fin=0.001171 total=0.153190 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005870 comp=0.001374 exch=0.004498 pack=0.000732 d2h=0.000660 mpi=0.001785 h2d=0.000780 unpack=0.000776 init=0.138084 ctx=0.081665 errt=0.003402 fin=0.001166 total=0.148485 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005807 comp=0.001384 exch=0.004418 pack=0.000731 d2h=0.000696 mpi=0.001781 h2d=0.000743 unpack=0.000759 init=0.137520 ctx=0.081876 errt=0.003823 fin=0.001177 total=0.147867 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004728 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.177293 ctx=0.084287 errt=0.003630 fin=0.001176 total=0.186739 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004725 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.155914 ctx=0.081739 errt=0.003313 fin=0.001179 total=0.165189 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004716 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.149802 ctx=0.082649 errt=0.003447 fin=0.001171 total=0.159057 err=3.12e-06
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.012934 comp=0.005128 exch=0.007802 pack=0.000742 d2h=0.001658 mpi=0.003554 h2d=0.001704 unpack=0.000760 init=0.148628 ctx=0.080880 errt=0.004671 fin=0.001887 total=0.167089 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.012969 comp=0.005150 exch=0.007814 pack=0.000754 d2h=0.001676 mpi=0.003630 h2d=0.001583 unpack=0.000762 init=0.136173 ctx=0.081381 errt=0.004906 fin=0.001899 total=0.154675 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.012959 comp=0.005159 exch=0.007795 pack=0.000777 d2h=0.001667 mpi=0.003815 h2d=0.001307 unpack=0.000761 init=0.138818 ctx=0.081929 errt=0.005189 fin=0.001904 total=0.157475 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011712 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.144231 ctx=0.080962 errt=0.005072 fin=0.001970 total=0.161534 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011662 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.133715 ctx=0.082351 errt=0.004751 fin=0.001938 total=0.151041 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011669 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.138459 ctx=0.082425 errt=0.004829 fin=0.001929 total=0.155768 err=6.82e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069646 comp=0.047455 exch=0.022184 pack=0.000820 d2h=0.006198 mpi=0.010858 h2d=0.006317 unpack=0.000871 init=0.134943 ctx=0.081346 errt=0.016977 fin=0.005040 total=0.223996 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069713 comp=0.047651 exch=0.022078 pack=0.000803 d2h=0.006428 mpi=0.011431 h2d=0.004236 unpack=0.000855 init=0.154522 ctx=0.086257 errt=0.020620 fin=0.005011 total=0.243342 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069756 comp=0.047661 exch=0.022126 pack=0.000807 d2h=0.006331 mpi=0.010795 h2d=0.005147 unpack=0.000873 init=0.134231 ctx=0.087349 errt=0.018694 fin=0.004966 total=0.223108 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068805 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.153030 ctx=0.088085 errt=0.018097 fin=0.004952 total=0.241031 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068567 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.135720 ctx=0.082885 errt=0.019654 fin=0.004990 total=0.223382 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068497 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.161723 ctx=0.081554 errt=0.019766 fin=0.004958 total=0.249297 err=7.24e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.569804 comp=0.445021 exch=0.124771 pack=0.002490 d2h=0.031941 mpi=0.073725 h2d=0.029984 unpack=0.003109 init=0.200391 ctx=0.082604 errt=0.114769 fin=0.016409 total=0.889451 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.569947 comp=0.445045 exch=0.124890 pack=0.002497 d2h=0.031837 mpi=0.073755 h2d=0.029696 unpack=0.003039 init=0.179846 ctx=0.081032 errt=0.114425 fin=0.016392 total=0.869121 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.569345 comp=0.445039 exch=0.124293 pack=0.002504 d2h=0.032008 mpi=0.073733 h2d=0.029497 unpack=0.003106 init=0.163952 ctx=0.081003 errt=0.114146 fin=0.016412 total=0.852521 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.567783 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.162406 ctx=0.081058 errt=0.113895 fin=0.016383 total=0.849367 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.566891 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.168018 ctx=0.082774 errt=0.113675 fin=0.016377 total=0.854033 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.567374 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.186614 ctx=0.080919 errt=0.114057 fin=0.016447 total=0.873415 err=4.28e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005777 comp=0.001377 exch=0.004406 pack=0.000718 d2h=0.000686 mpi=0.001740 h2d=0.000769 unpack=0.000760 init=0.132879 ctx=0.081278 errt=0.003777 fin=0.001167 total=0.143201 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005683 comp=0.001377 exch=0.004326 pack=0.000717 d2h=0.000676 mpi=0.001631 h2d=0.000758 unpack=0.000752 init=0.128605 ctx=0.083003 errt=0.003579 fin=0.001172 total=0.138885 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.005852 comp=0.001406 exch=0.004461 pack=0.000733 d2h=0.000660 mpi=0.001801 h2d=0.000778 unpack=0.000766 init=0.128624 ctx=0.081483 errt=0.003696 fin=0.001178 total=0.139041 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004722 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.135809 ctx=0.085875 errt=0.003478 fin=0.001161 total=0.145122 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004700 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.146848 ctx=0.086558 errt=0.003638 fin=0.001166 total=0.156083 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.004662 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.134497 ctx=0.082524 errt=0.003595 fin=0.001170 total=0.143817 err=3.30e-07
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.012858 comp=0.005148 exch=0.007706 pack=0.000737 d2h=0.001636 mpi=0.003601 h2d=0.001519 unpack=0.000758 init=0.124407 ctx=0.081481 errt=0.005301 fin=0.001967 total=0.142843 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.012919 comp=0.005127 exch=0.007788 pack=0.000746 d2h=0.001672 mpi=0.003649 h2d=0.001494 unpack=0.000772 init=0.144723 ctx=0.082242 errt=0.004823 fin=0.001893 total=0.163260 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.013023 comp=0.005135 exch=0.007883 pack=0.000746 d2h=0.001681 mpi=0.003606 h2d=0.001714 unpack=0.000774 init=0.124722 ctx=0.083132 errt=0.004592 fin=0.001890 total=0.143371 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011701 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.125740 ctx=0.086528 errt=0.004404 fin=0.001936 total=0.143126 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011634 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.127641 ctx=0.082003 errt=0.004697 fin=0.001907 total=0.144815 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.011700 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.136583 ctx=0.082036 errt=0.004571 fin=0.001895 total=0.153899 err=8.14e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069506 comp=0.047660 exch=0.022062 pack=0.000835 d2h=0.006193 mpi=0.010790 h2d=0.004930 unpack=0.000889 init=0.131832 ctx=0.081420 errt=0.019572 fin=0.004956 total=0.220800 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069564 comp=0.047650 exch=0.021911 pack=0.000801 d2h=0.006220 mpi=0.011006 h2d=0.004695 unpack=0.000877 init=0.152792 ctx=0.086666 errt=0.019579 fin=0.005016 total=0.241448 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.069784 comp=0.047649 exch=0.022131 pack=0.000796 d2h=0.006239 mpi=0.011452 h2d=0.004471 unpack=0.000846 init=0.143037 ctx=0.081519 errt=0.020105 fin=0.005013 total=0.232003 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068565 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.138263 ctx=0.081204 errt=0.019188 fin=0.004983 total=0.225902 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068581 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.135915 ctx=0.081225 errt=0.019704 fin=0.004951 total=0.223469 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 K=20 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.068692 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.132629 ctx=0.081895 errt=0.018395 fin=0.004956 total=0.220381 err=1.93e-08
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.569365 comp=0.445002 exch=0.124352 pack=0.002492 d2h=0.031844 mpi=0.074012 h2d=0.029494 unpack=0.003112 init=0.180719 ctx=0.081868 errt=0.113640 fin=0.016353 total=0.869044 err=7.35e-09
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.569144 comp=0.445055 exch=0.124077 pack=0.002493 d2h=0.032054 mpi=0.074234 h2d=0.029186 unpack=0.003063 init=0.184799 ctx=0.081617 errt=0.113232 fin=0.016362 total=0.873123 err=7.35e-09
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=0 time=0.568008 comp=0.445006 exch=0.122991 pack=0.002496 d2h=0.031862 mpi=0.073831 h2d=0.028956 unpack=0.003110 init=0.204093 ctx=0.082888 errt=0.112581 fin=0.016366 total=0.891489 err=7.35e-09
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.566715 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.166294 ctx=0.081180 errt=0.113879 fin=0.016396 total=0.852315 err=7.35e-09
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.566795 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.160234 ctx=0.084820 errt=0.113793 fin=0.016448 total=0.846407 err=7.35e-09
+# GPU: Tesla P100-SXM2-16GB
+Lx=3.14 Ly=3.14 Lz=3.14 N=840 K=40 procs=4 nodes=2 grid=2x2x1 reorder=0 overlap=1 time=0.567869 comp=0.000000 exch=0.000000 pack=0.000000 d2h=0.000000 mpi=0.000000 h2d=0.000000 unpack=0.000000 init=0.162076 ctx=0.082486 errt=0.115043 fin=0.016361 total=0.849142 err=7.35e-09

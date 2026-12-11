@@ -1,0 +1,12 @@
+# MPI: 4 processes, 2 per node, 1 core each
+pg6 Cpus_allowed_list: 0,48
+pg6 Cpus_allowed_list: 24,72
+pg7 Cpus_allowed_list: 0,48
+pg7 Cpus_allowed_list: 24,72
+# MPI + OpenMP: 4 processes, 2 per node, 4 cores each
+pg6 Cpus_allowed_list: 0-3,48-51
+pg6 Cpus_allowed_list: 24-27,72-75
+pg7 Cpus_allowed_list: 0-3,48-51
+pg7 Cpus_allowed_list: 24-27,72-75
+# wave_mpi, 4 processes
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=4 grid=2x2x1 reorder=0 time=0.017126 err=3.12e-06

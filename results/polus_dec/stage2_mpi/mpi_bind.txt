@@ -1,0 +1,216 @@
+Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1653349: <bind_lsf> in cluster <MSUCluster> Done
+
+Job <bind_lsf> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Thu Dec 10 20:11:12 2026
+Job was executed on host(s) <20*polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Thu Dec 10 20:38:07 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_cuda/task2_variant7/stage2_mpi> was used as the working directory.
+Started at Thu Dec 10 20:38:07 2026
+Terminated at Thu Dec 10 20:40:14 2026
+Results reported at Thu Dec 10 20:40:14 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J bind_lsf
+#BSUB -n 20
+#BSUB -W 00:20
+#BSUB -x
+#BSUB -m "polus-c2-ib"
+#BSUB -R "span[ptile=20] affinity[core(1)]"
+#BSUB -o results_bind/bind_lsf.%J.out
+#BSUB -e results_bind/bind_lsf.%J.err
+echo "# MPI: 20 x 1"
+export OMP_NUM_THREADS=1
+mpiexec ../stage1_openmp/check_bind | sort -n -k5
+for rep in 1 2; do
+    mpiexec ./wave_mpi 1 1 1 840 0 40
+done
+echo "# MPI+OpenMP: 20 x 8"
+export OMP_NUM_THREADS=8
+# число нитей на каждом ядре: количество, "core N socket S"
+mpiexec ../stage1_openmp/check_bind | awk '{print $6, $7, $8, $9}' | sort -n -k2 | uniq -c
+for rep in 1 2; do
+    mpiexec ../stage3_hybrid/wave_hybrid 1 1 1 840 0 40
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   7482.00 sec.
+    Max Memory :                                 15026 MB
+    Average Memory :                             14263.65 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              24
+    Max Threads :                                209
+    Run time :                                   127 sec.
+    Turnaround time :                            1742 sec.
+
+The output (if any) follows:
+
+# MPI: 20 x 1
+# thread 0 cpu 0 core 0 socket 0
+# thread 0 cpu 8 core 1 socket 0
+# thread 0 cpu 16 core 2 socket 0
+# thread 0 cpu 24 core 3 socket 0
+# thread 0 cpu 32 core 4 socket 0
+# thread 0 cpu 40 core 5 socket 0
+# thread 0 cpu 48 core 6 socket 0
+# thread 0 cpu 56 core 7 socket 0
+# thread 0 cpu 64 core 8 socket 0
+# thread 0 cpu 72 core 9 socket 0
+# thread 0 cpu 80 core 10 socket 1
+# thread 0 cpu 88 core 11 socket 1
+# thread 0 cpu 96 core 12 socket 1
+# thread 0 cpu 104 core 13 socket 1
+# thread 0 cpu 112 core 14 socket 1
+# thread 0 cpu 120 core 15 socket 1
+# thread 0 cpu 128 core 16 socket 1
+# thread 0 cpu 136 core 17 socket 1
+# thread 0 cpu 144 core 18 socket 1
+# thread 0 cpu 152 core 19 socket 1
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.768788 comp=27.866554 exch=21.457252 init=0.487307 errt=12.596179 fin=0.110458 total=41.882182 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.745484 comp=27.837740 exch=21.436830 init=0.559736 errt=12.724131 fin=0.109229 total=42.043385 err=4.28e-08
+# MPI+OpenMP: 20 x 8
+      8 core 0 socket 0
+      8 core 1 socket 0
+      8 core 2 socket 0
+      8 core 3 socket 0
+      8 core 4 socket 0
+      8 core 5 socket 0
+      8 core 6 socket 0
+      8 core 7 socket 0
+      8 core 8 socket 0
+      8 core 9 socket 0
+      8 core 10 socket 1
+      8 core 11 socket 1
+      8 core 12 socket 1
+      8 core 13 socket 1
+      8 core 14 socket 1
+      8 core 15 socket 1
+      8 core 16 socket 1
+      8 core 17 socket 1
+      8 core 18 socket 1
+      8 core 19 socket 1
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 threads=8 grid=5x2x2 reorder=0 time=15.271780 comp=12.775949 exch=3.819145 init=0.827393 errt=3.596455 fin=0.221784 total=19.686929 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 threads=8 grid=5x2x2 reorder=0 time=13.338831 comp=11.838520 exch=1.860428 init=1.696258 errt=3.308939 fin=0.215729 total=18.285114 err=4.28e-08
+
+
+PS:
+
+Read file <results_bind/bind_lsf.1653349.err> for stderr output of this job.
+
+Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1653350: <bind_mpi> in cluster <MSUCluster> Done
+
+Job <bind_mpi> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Thu Dec 10 20:11:12 2026
+Job was executed on host(s) <20*polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Thu Dec 10 20:40:14 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_cuda/task2_variant7/stage2_mpi> was used as the working directory.
+Started at Thu Dec 10 20:40:14 2026
+Terminated at Thu Dec 10 20:42:26 2026
+Results reported at Thu Dec 10 20:42:26 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J bind_mpi
+#BSUB -n 20
+#BSUB -W 00:20
+#BSUB -x
+#BSUB -m "polus-c2-ib"
+#BSUB -R "span[ptile=20]"
+#BSUB -o results_bind/bind_mpi.%J.out
+#BSUB -e results_bind/bind_mpi.%J.err
+echo "# MPI: 20 x 1"
+export OMP_NUM_THREADS=1
+mpiexec --map-by core --bind-to core --report-bindings ../stage1_openmp/check_bind | sort -n -k5
+for rep in 1 2; do
+    mpiexec --map-by core --bind-to core --report-bindings ./wave_mpi 1 1 1 840 0 40
+done
+echo "# MPI+OpenMP: 20 x 8"
+export OMP_NUM_THREADS=8
+# число нитей на каждом ядре: количество, "core N socket S"
+mpiexec --map-by core --bind-to core --report-bindings ../stage1_openmp/check_bind | awk '{print $6, $7, $8, $9}' | sort -n -k2 | uniq -c
+for rep in 1 2; do
+    mpiexec --map-by core --bind-to core --report-bindings ../stage3_hybrid/wave_hybrid 1 1 1 840 0 40
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   8319.24 sec.
+    Max Memory :                                 15026 MB
+    Average Memory :                             14300.24 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              24
+    Max Threads :                                209
+    Run time :                                   131 sec.
+    Turnaround time :                            1874 sec.
+
+The output (if any) follows:
+
+# MPI: 20 x 1
+# thread 0 cpu 0 core 0 socket 0
+# thread 0 cpu 8 core 1 socket 0
+# thread 0 cpu 16 core 2 socket 0
+# thread 0 cpu 24 core 3 socket 0
+# thread 0 cpu 32 core 4 socket 0
+# thread 0 cpu 40 core 5 socket 0
+# thread 0 cpu 48 core 6 socket 0
+# thread 0 cpu 56 core 7 socket 0
+# thread 0 cpu 64 core 8 socket 0
+# thread 0 cpu 72 core 9 socket 0
+# thread 0 cpu 80 core 10 socket 1
+# thread 0 cpu 88 core 11 socket 1
+# thread 0 cpu 96 core 12 socket 1
+# thread 0 cpu 104 core 13 socket 1
+# thread 0 cpu 112 core 14 socket 1
+# thread 0 cpu 120 core 15 socket 1
+# thread 0 cpu 128 core 16 socket 1
+# thread 0 cpu 136 core 17 socket 1
+# thread 0 cpu 144 core 18 socket 1
+# thread 0 cpu 152 core 19 socket 1
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.717959 comp=27.841312 exch=21.424419 init=0.486648 errt=12.589546 fin=0.104693 total=41.828428 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 grid=5x2x2 reorder=0 time=28.722751 comp=27.850060 exch=21.425308 init=0.485847 errt=12.583386 fin=0.106443 total=41.821624 err=4.28e-08
+# MPI+OpenMP: 20 x 8
+      8 core 0 socket 0
+      8 core 1 socket 0
+      8 core 2 socket 0
+      8 core 3 socket 0
+      8 core 4 socket 0
+      8 core 5 socket 0
+      8 core 6 socket 0
+      8 core 7 socket 0
+      8 core 8 socket 0
+      8 core 9 socket 0
+      8 core 10 socket 1
+      8 core 11 socket 1
+      8 core 12 socket 1
+      8 core 13 socket 1
+      8 core 14 socket 1
+      8 core 15 socket 1
+      8 core 16 socket 1
+      8 core 17 socket 1
+      8 core 18 socket 1
+      8 core 19 socket 1
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 threads=8 grid=5x2x2 reorder=0 time=18.080049 comp=13.336427 exch=6.544798 init=0.827663 errt=6.495822 fin=0.216249 total=25.066955 err=4.28e-08
+Lx=1.00 Ly=1.00 Lz=1.00 N=840 K=40 procs=20 threads=8 grid=5x2x2 reorder=0 time=14.639752 comp=12.862261 exch=3.222132 init=0.835908 errt=3.814498 fin=0.215141 total=19.271763 err=4.28e-08
+
+
+PS:
+
+Read file <results_bind/bind_mpi.1653350.err> for stderr output of this job.
+
