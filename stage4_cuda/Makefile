@@ -1,9 +1,14 @@
-wave_cuda: wave_cuda.cu
-	OMPI_CXX=g++ nvcc -O3 -arch=sm_60 -ccbin mpicxx wave_cuda.cu -o wave_cuda
+# Архитектура GPU: sm_60 — Tesla P100 (Polus); для cc 3.5 — sm_35
+ARCH = sm_60
+# Хост-компилятор для nvcc
+HOST_COMP = mpicc
+# mpicc из Spectrum MPI использует gcc (компилятор, поддерживаемый nvcc)
+export OMPI_CC = gcc
 
-alt:
-	nvcc -O3 -arch=sm_60 -c wave_cuda.cu -o wave_cuda.o $(shell mpicxx -showme:compile)
-	OMPI_CXX=g++ mpicxx wave_cuda.o -o wave_cuda -L$(dir $(shell which nvcc))../lib64 -lcudart
+NVCC_FLAGS = -O3 -arch=$(ARCH) -ccbin $(HOST_COMP) -DOMPI_SKIP_MPICXX -DMPICH_SKIP_MPICXX
+
+wave_cuda: wave_cuda.cu
+	nvcc $(NVCC_FLAGS) wave_cuda.cu -o wave_cuda -lstdc++ -lm
 
 clean:
-	rm -f wave_cuda wave_cuda.o
+	rm -f wave_cuda

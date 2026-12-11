@@ -4,7 +4,8 @@
     make            # xlC_r -O3 -qsmp=omp wave.cpp -o wave (и check_bind.cpp)
 
 Запуск:
-    OMP_NUM_THREADS=4 ./wave Lx Ly Lz N
+    OMP_NUM_THREADS=4 ./wave Lx Ly Lz N [K]
+    K — число шагов по времени (20 по умолчанию)
     пример: ./wave 1 1 1 128
             ./wave 3.14159265358979323846 3.14159265358979323846 3.14159265358979323846 128
 
@@ -23,3 +24,9 @@
     bash run_polus_spread.sh
     python collect.py results_spread      # results_spread.txt и table_spread.md
 Программа check_bind выводит, на каком ядре и процессоре работает каждая нить.
+
+Расчёт N = 840, K = 40 на всём узле c2 (сравнение с MPI+CUDA и последовательной программой):
+    bash run_large.sh
+Дополнительно выводятся времена: init — инициализация (до готовности слоя 1), errt — вычисление
+погрешности, fin — освобождение памяти, total — вся программа; для MPI-версий также comp —
+вычисление слоёв и exch — обмены гранями (максимум по процессам).

@@ -5,23 +5,22 @@
 #include <omp.h>
 
 const double PI = 3.14159265358979323846;
-const int K = 20;
 const double T = 0.02;
 
 int N;
+int K = 20;
 double Lx, Ly, Lz;
 double hx, hy, hz;
 double tau;
 double at;
+double *sx, *sy, *sz;
+double time_err = 0;
 
-// Аналитическое решение (вариант 7)
-double u_analytical(double x,double y,double z,double t)
-{
-    return sin(2*PI*x/Lx+3*PI)
-          *sin(2*PI*y/Ly+2*PI)
-          *sin(PI*z/Lz)
-          *cos(at*t+PI);
-}
+// Аналитическое решение (вариант 7): u = X(x)·Y(y)·Z(z)·W(t)
+double X(double x) { return sin(2*PI*x/Lx+3*PI); }
+double Y(double y) { return sin(2*PI*y/Ly+2*PI); }
+double Z(double z) { return sin(PI*z/Lz); }
+double W(double t) { return cos(at*t+PI); }
 
 // Индекс узла (i, j, k) в одномерном массиве
 long id(int i,int j,int k)
@@ -61,27 +60,32 @@ void new_layer(const double* up,const double* uc,double* un,bool first)
 // Максимальная погрешность на слое
 double max_error(const double* u,double t)
 {
+    double start = omp_get_wtime();
+    double w = W(t);
     double err = 0;
     #pragma omp parallel for collapse(2) reduction(max:err)
     for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++)
             for (int k = 1; k < N; k++) {
-                double exact = u_analytical(i*hx,j*hy,k*hz,t);
+                double exact = sx[i]*sy[j]*sz[k]*w;
                 err = std::max(err,fabs(u[id(i,j,k)]-exact));
             }
+    time_err += omp_get_wtime()-start;
     return err;
 }
 
 int main(int argc,char** argv)
 {
-    if (argc != 5) {
-        printf("usage: %s Lx Ly Lz N\n",argv[0]);
+    double t_start = omp_get_wtime();
+    if (argc != 5 && argc != 6) {
+        printf("usage: %s Lx Ly Lz N [K]\n",argv[0]);
         return 1;
     }
     Lx = atof(argv[1]);
     Ly = atof(argv[2]);
     Lz = atof(argv[3]);
     N = atoi(argv[4]);
+    if (argc == 6) K = atoi(argv[5]);
 
     hx = Lx/N;
     hy = Ly/N;
@@ -95,27 +99,39 @@ int main(int argc,char** argv)
         return 1;
     }
 
+    // Множители аналитического решения в узлах сетки
+    sx = new double[N+1];
+    sy = new double[N+1];
+    sz = new double[N+1];
+    for (int i = 0; i <= N; i++) {
+        sx[i] = X(i*hx);
+        sy[i] = Y(i*hy);
+        sz[i] = Z(i*hz);
+    }
+
     long size = (long)N*N*(N+1);
     double* u0 = new double[size];
     double* u1 = new double[size];
     double* u2 = new double[size];
 
     // Слой 0
+    double w0 = W(0);
     #pragma omp parallel for collapse(2)
     for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++) {
             u0[id(i,j,0)] = 0;
             u0[id(i,j,N)] = 0;
             for (int k = 1; k < N; k++)
-                u0[id(i,j,k)] = u_analytical(i*hx,j*hy,k*hz,0);
+                u0[id(i,j,k)] = sx[i]*sy[j]*sz[k]*w0;
         }
     double err = max_error(u0,0);
 
     // Слой 1
     new_layer(u0,u0,u1,true);
     err = std::max(err,max_error(u1,tau));
+    double time_init = omp_get_wtime()-t_start-time_err;
 
-    // Слои 2..K, замеряется только вычисление слоёв
+    // Слои 2..K, замеряется вычисление слоёв
     double time = 0;
     for (int n = 1; n < K; n++) {
         double start = omp_get_wtime();
@@ -130,11 +146,18 @@ int main(int argc,char** argv)
         u2 = tmp;
     }
 
-    printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d threads=%d time=%.6f err=%.2e\n",
-           Lx,Ly,Lz,N,omp_get_max_threads(),time,err);
-
+    // Завершение
+    double t_fin = omp_get_wtime();
     delete[] u0;
     delete[] u1;
     delete[] u2;
+    delete[] sx;
+    delete[] sy;
+    delete[] sz;
+    double time_fin = omp_get_wtime()-t_fin;
+    double time_total = omp_get_wtime()-t_start;
+
+    printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d K=%d threads=%d time=%.6f init=%.6f errt=%.6f fin=%.6f total=%.6f err=%.2e\n",
+           Lx,Ly,Lz,N,K,omp_get_max_threads(),time,time_init,time_err,time_fin,time_total,err);
     return 0;
 }

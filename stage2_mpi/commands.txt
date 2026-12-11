@@ -5,7 +5,8 @@
     make            # OMPI_CXX=xlC_r mpicxx -O3 -qsmp=omp wave_mpi.cpp -o wave_mpi
 
 Запуск:
-    mpiexec -n 8 ./wave_mpi Lx Ly Lz N [reorder]
+    mpiexec -n 8 ./wave_mpi Lx Ly Lz N [reorder [K]]
+    K — число шагов по времени (20 по умолчанию)
     reorder — параметр MPI_Cart_create (0 по умолчанию, 1 — разрешить переупорядочивание процессов)
     пример: mpiexec -n 8 ./wave_mpi 1 1 1 128
             mpiexec -n 8 ./wave_mpi 3.14159265358979323846 3.14159265358979323846 3.14159265358979323846 128
@@ -35,3 +36,12 @@
     bash starling_check.sh  # проверка размещения и привязки процессов
     bash run_starling.sh    # 1, 4, 8, 16, 32 процесса, по p/2 на каждом из двух узлов
     python collect.py results_starling
+
+Расчёт N = 840, K = 40 на всём узле c2 (сравнение с MPI+CUDA и последовательной программой):
+    bash run_large.sh
+Дополнительно выводятся времена: init — инициализация (до готовности слоя 1), errt — вычисление
+погрешности, fin — освобождение памяти, total — вся программа; для MPI-версий также comp —
+вычисление слоёв и exch — обмены гранями (максимум по процессам).
+
+Проверка привязки процессов (20 процессов и 20 x 8 нитей на узле c2, привязка LSF и mpiexec):
+    bash run_bind_check.sh

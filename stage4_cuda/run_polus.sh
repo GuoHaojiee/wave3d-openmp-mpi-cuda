@@ -1,19 +1,19 @@
 #!/bin/bash
+# MPI+CUDA: 1 GPU, 2 GPU одного узла, 2 узла по 1 GPU, 2 узла по 2 GPU.
+# N = 128, 256, 512 (K = 20) и N = 840 (K = 40; три слоя занимают ~14.3 ГБ из 16 ГБ памяти P100).
+# overlap = 0 — слой, затем обмен (замеряются все этапы обмена отдельно);
+# overlap = 1 — обмен совмещён с вычислением внутренней части блока.
 
 P=3.14159265358979323846
 mkdir -p results
 
-prev=""
 for cfg in 1:1 2:1 2:2 4:2; do
     p=${cfg%:*}
     nodes=${cfg#*:}
     ppn=$((p/nodes))
-    dep=""
-    if [ -n "$prev" ]; then dep="#BSUB -w \"ended($prev)\""; fi
 
-    out=$(bsub <<EOF2
+    bsub <<EOF2
 #BSUB -J cuda_${p}_${nodes}
-
 #BSUB -n $p
 #BSUB -W 00:30
 #BSUB -x
@@ -28,13 +28,15 @@ for L in 1 $P; do
     for N in 128 256 512; do
         for ov in 0 1; do
             for rep in 1 2 3; do
-                mpiexec ./gpu_run.sh \$L \$L \$L \$N 0 \$ov
+                mpiexec ./gpu_run.sh \$L \$L \$L \$N 0 20 \$ov
             done
+        done
+    done
+    for ov in 0 1; do
+        for rep in 1 2 3; do
+            mpiexec ./gpu_run.sh \$L \$L \$L 840 0 40 \$ov
         done
     done
 done
 EOF2
-)
-    echo "$out"
-    prev=$(echo "$out" | grep -o '<[0-9]*>' | head -1 | tr -d '<>')
 done

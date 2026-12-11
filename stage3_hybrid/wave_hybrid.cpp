@@ -6,10 +6,10 @@
 #include <omp.h>
 
 const double PI = 3.14159265358979323846;
-const int K = 20;
 const double T = 0.02;
 
 int N;
+int K = 20;
 double Lx, Ly, Lz;
 double hx, hy, hz;
 double tau;
@@ -21,14 +21,14 @@ int ox, oy, oz;
 int k_lo, k_hi;
 double *sbuf, *rbuf;
 
-// Аналитическое решение (вариант 7)
-double u_analytical(double x,double y,double z,double t)
-{
-    return sin(2*PI*x/Lx+3*PI)
-          *sin(2*PI*y/Ly+2*PI)
-          *sin(PI*z/Lz)
-          *cos(at*t+PI);
-}
+double *sx, *sy, *sz;
+double time_err = 0;
+
+// Аналитическое решение (вариант 7): u = X(x)·Y(y)·Z(z)·W(t)
+double X(double x) { return sin(2*PI*x/Lx+3*PI); }
+double Y(double y) { return sin(2*PI*y/Ly+2*PI); }
+double Z(double z) { return sin(PI*z/Lz); }
+double W(double t) { return cos(at*t+PI); }
 
 // Индекс узла блока с учётом теневых слоёв
 long id(int i,int j,int k)
@@ -104,28 +104,32 @@ void exchange(double* u)
 // Максимальная погрешность по всем процессам
 double max_error(const double* u,double t)
 {
+    double start = MPI_Wtime();
+    double w = W(t);
     double err = 0;
     #pragma omp parallel for collapse(2) reduction(max:err)
     for (int i = 1; i <= nx; i++)
         for (int j = 1; j <= ny; j++)
             for (int k = k_lo; k <= k_hi; k++) {
-                double exact = u_analytical((ox+i-1)*hx,(oy+j-1)*hy,(oz+k-1)*hz,t);
+                double exact = sx[ox+i-1]*sy[oy+j-1]*sz[oz+k-1]*w;
                 err = std::max(err,fabs(u[id(i,j,k)]-exact));
             }
     double global_err;
     MPI_Allreduce(&err,&global_err,1,MPI_DOUBLE,MPI_MAX,cart);
+    time_err += MPI_Wtime()-start;
     return global_err;
 }
 
 int main(int argc,char** argv)
 {
     MPI_Init(&argc,&argv);
+    double t_start = MPI_Wtime();
     int size, rank;
     MPI_Comm_size(MPI_COMM_WORLD,&size);
     MPI_Comm_rank(MPI_COMM_WORLD,&rank);
 
-    if (argc != 5 && argc != 6) {
-        if (rank == 0) printf("usage: %s Lx Ly Lz N [reorder]\n",argv[0]);
+    if (argc < 5 || argc > 7) {
+        if (rank == 0) printf("usage: %s Lx Ly Lz N [reorder [K]]\n",argv[0]);
         MPI_Finalize();
         return 1;
     }
@@ -133,7 +137,8 @@ int main(int argc,char** argv)
     Ly = atof(argv[2]);
     Lz = atof(argv[3]);
     N = atoi(argv[4]);
-    int reorder = (argc == 6) ? atoi(argv[5]) : 0;
+    int reorder = (argc >= 6) ? atoi(argv[5]) : 0;
+    if (argc == 7) K = atoi(argv[6]);
 
     hx = Lx/N;
     hy = Ly/N;
@@ -146,6 +151,16 @@ int main(int argc,char** argv)
         if (rank == 0) printf("tau is too large, the scheme is unstable\n");
         MPI_Finalize();
         return 1;
+    }
+
+    // Множители аналитического решения в узлах сетки (глобальные номера)
+    sx = new double[N+1];
+    sy = new double[N+1];
+    sz = new double[N+1];
+    for (int i = 0; i <= N; i++) {
+        sx[i] = X(i*hx);
+        sy[i] = Y(i*hy);
+        sz[i] = Z(i*hz);
     }
 
     // Трёхмерная решётка процессов, периодическая по x и y
@@ -175,11 +190,12 @@ int main(int argc,char** argv)
     rbuf = new double[face_max];
 
     // Слой 0
+    double w0 = W(0);
     #pragma omp parallel for collapse(2)
     for (int i = 1; i <= nx; i++)
         for (int j = 1; j <= ny; j++)
             for (int k = k_lo; k <= k_hi; k++)
-                u0[id(i,j,k)] = u_analytical((ox+i-1)*hx,(oy+j-1)*hy,(oz+k-1)*hz,0);
+                u0[id(i,j,k)] = sx[ox+i-1]*sy[oy+j-1]*sz[oz+k-1]*w0;
     exchange(u0);
     double err = max_error(u0,0);
 
@@ -187,16 +203,21 @@ int main(int argc,char** argv)
     new_layer(u0,u0,u1,true);
     exchange(u1);
     err = std::max(err,max_error(u1,tau));
+    double time_init = MPI_Wtime()-t_start-time_err;
 
     // Слои 2..K, замеряются вычисления и обмены
-    double time = 0;
+    double time = 0, time_comp = 0, time_exch = 0;
     for (int n = 1; n < K; n++) {
         // Все процессы начинают шаг одновременно
         MPI_Barrier(cart);
         double start = MPI_Wtime();
         new_layer(u0,u1,u2,false);
+        double mid = MPI_Wtime();
         exchange(u2);
-        time += MPI_Wtime()-start;
+        double end = MPI_Wtime();
+        time += end-start;
+        time_comp += mid-start;
+        time_exch += end-mid;
 
         err = std::max(err,max_error(u2,(n+1)*tau));
 
@@ -206,18 +227,29 @@ int main(int argc,char** argv)
         u2 = tmp;
     }
 
-    double max_time;
-    MPI_Reduce(&time,&max_time,1,MPI_DOUBLE,MPI_MAX,0,cart);
-
-    if (rank == 0)
-        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d procs=%d threads=%d grid=%dx%dx%d reorder=%d time=%.6f err=%.2e\n",
-               Lx,Ly,Lz,N,size,omp_get_max_threads(),dims[0],dims[1],dims[2],reorder,max_time,err);
-
+    // Завершение
+    double t_fin = MPI_Wtime();
     delete[] u0;
     delete[] u1;
     delete[] u2;
     delete[] sbuf;
     delete[] rbuf;
+    delete[] sx;
+    delete[] sy;
+    delete[] sz;
+    double time_fin = MPI_Wtime()-t_fin;
+    double time_total = MPI_Wtime()-t_start;
+
+    // Максимум по процессам
+    double t_loc[7] = {time,time_comp,time_exch,time_init,time_err,time_fin,time_total}, t_max[7];
+    MPI_Reduce(t_loc,t_max,7,MPI_DOUBLE,MPI_MAX,0,MPI_COMM_WORLD);
+
+    if (rank == 0)
+        printf("Lx=%.2f Ly=%.2f Lz=%.2f N=%d K=%d procs=%d threads=%d grid=%dx%dx%d reorder=%d "
+               "time=%.6f comp=%.6f exch=%.6f init=%.6f errt=%.6f fin=%.6f total=%.6f err=%.2e\n",
+               Lx,Ly,Lz,N,K,size,omp_get_max_threads(),dims[0],dims[1],dims[2],reorder,
+               t_max[0],t_max[1],t_max[2],t_max[3],t_max[4],t_max[5],t_max[6],err);
+
     MPI_Comm_free(&cart);
     MPI_Finalize();
     return 0;
