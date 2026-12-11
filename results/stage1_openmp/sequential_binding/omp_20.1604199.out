@@ -1,0 +1,61 @@
+Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1604199: <omp_20> in cluster <MSUCluster> Done
+
+Job <omp_20> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 20:40:59 2026
+Job was executed on host(s) <polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Tue Oct 27 20:48:03 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_1026/task2> was used as the working directory.
+Started at Tue Oct 27 20:48:03 2026
+Terminated at Tue Oct 27 20:48:16 2026
+Results reported at Tue Oct 27 20:48:16 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J omp_20
+#BSUB -w "ended(1604198)"
+#BSUB -W 00:30
+#BSUB -x
+#BSUB -m "polus-c2-ib"
+#BSUB -o results/omp_20.%J.out
+#BSUB -e results/omp_20.%J.err
+#BSUB -R "affinity[core(20)]"
+export OMP_NUM_THREADS=20
+for L in 1 3.14159265358979323846; do
+    for N in 128 256 512; do
+        /polusfs/lsf/openmp/launchOpenMP.py ./wave $L $L $L $N
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   236.03 sec.
+    Max Memory :                                 2060 MB
+    Average Memory :                             1545.25 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              4
+    Max Threads :                                24
+    Run time :                                   13 sec.
+    Turnaround time :                            437 sec.
+
+The output (if any) follows:
+
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 threads=20 time=0.015622 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 threads=20 time=0.105009 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 threads=20 time=1.259891 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 threads=20 time=0.015611 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 threads=20 time=0.103120 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 threads=20 time=1.255886 err=1.93e-08
+
+
+PS:
+
+Read file <results/omp_20.1604199.err> for stderr output of this job.
+

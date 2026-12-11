@@ -1,0 +1,61 @@
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1601591: <mpi_1> in cluster <MSUCluster> Done
+
+Job <mpi_1> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Oct 26 20:25:15 2026
+Job was executed on host(s) <polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-623-04> in cluster <MSUCluster> at Mon Oct 26 21:01:28 2026
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-04/ckipod_1026/task2_mpi> was used as the working directory.
+Started at Mon Oct 26 21:01:28 2026
+Terminated at Mon Oct 26 21:05:17 2026
+Results reported at Mon Oct 26 21:05:17 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#BSUB -J mpi_1
+
+#BSUB -n 1
+#BSUB -W 00:30
+#BSUB -x
+#BSUB -m "polus-c2-ib polus-c3-ib"
+#BSUB -R "span[ptile=1] affinity[core(1)]"
+#BSUB -o results/mpi_1.%J.out
+#BSUB -e results/mpi_1.%J.err
+for L in 1 3.14159265358979323846; do
+    for N in 128 256 512; do
+        mpiexec ./wave_mpi $L $L $L $N
+    done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   227.90 sec.
+    Max Memory :                                 3188 MB
+    Average Memory :                             2785.86 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              5
+    Max Threads :                                12
+    Run time :                                   228 sec.
+    Turnaround time :                            2402 sec.
+
+The output (if any) follows:
+
+Lx=1.00 Ly=1.00 Lz=1.00 N=128 procs=1 grid=1x1x1 time=0.317313 err=3.12e-06
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=1 grid=1x1x1 time=2.411611 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=512 procs=1 grid=1x1x1 time=19.119050 err=7.24e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=128 procs=1 grid=1x1x1 time=0.317555 err=3.30e-07
+Lx=3.14 Ly=3.14 Lz=3.14 N=256 procs=1 grid=1x1x1 time=2.412774 err=8.14e-08
+Lx=3.14 Ly=3.14 Lz=3.14 N=512 procs=1 grid=1x1x1 time=19.120677 err=1.93e-08
+
+
+PS:
+
+Read file <results/mpi_1.1601591.err> for stderr output of this job.
+

@@ -1,0 +1,2 @@
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=1 grid=1x1x1 time=2.054189 err=6.82e-07
+Lx=1.00 Ly=1.00 Lz=1.00 N=256 procs=1 grid=1x1x1 time=2.411453 err=6.82e-07
